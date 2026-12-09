@@ -79,6 +79,7 @@ class BuiltIn
                     'eloquent.saved: Ernestdefoe\\Dossier\\Dossier' => $owner,
                     'eloquent.saved: Ernestdefoe\\Dossier\\Entry' => $owner],
                 fn (User $u) => $this->dossierSections($u),
+                // standards-ok: Dossier isn't an optional dependency, a load-order cycle (Dossier → Syllabus → Brainstorm → Onramp)
                 ['count'], 'ernestdefoe-dossier', countDefault: 3, countMax: count(self::DOSSIER_SECTIONS)),
 
             // Backdrop saves the cover on the member's own row. Only a save that

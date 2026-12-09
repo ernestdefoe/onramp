@@ -317,7 +317,6 @@ export default class OnrampAdminPage extends ExtensionPage {
               setting: key('reward_badge'),
               type: 'select',
               options: this.badgeOptions,
-              default: '0',
               label: t('admin.settings.reward_badge'),
               help: t('admin.settings.reward_badge_help'),
             })
@@ -328,7 +327,6 @@ export default class OnrampAdminPage extends ExtensionPage {
             setting: key('reward_group'),
             type: 'select',
             options: groups,
-            default: '0',
             label: t('admin.settings.reward_group'),
             help: t('admin.settings.reward_group_help'),
           })}

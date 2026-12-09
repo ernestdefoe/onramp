@@ -133,7 +133,12 @@ return [
         // Renown XP as a reward. Its sources sit outside Renown's daily cap: a step
         // or the journey pays once, so a capped day would lose that XP for good.
         // String literals, not Rewards::XP_*: see the 🚨 on Settings above.
-        ->whenExtensionEnabled('ernestdefoe-renown', fn () => [
+        // 🚨 Renown and Dossier are NOT in composer.json's optional-dependencies:
+        // Buzz, Rosette → Trust Levels and Syllabus → Brainstorm list Onramp, so
+        // listing them back is a load-order cycle and Flarum aborts migrate and
+        // enable. Nothing here needs them booted first: the XpSource extender
+        // waits for Renown's binding, and the Dossier step only reads its tables.
+        ->whenExtensionEnabled('ernestdefoe-renown', fn () => [ // standards-ok: listing Renown in optional-dependencies is a cycle (Buzz and Rosette → Trust Levels list Onramp)
             (new \ErnestDefoe\Renown\Extend\XpSource('onramp_step', 'ernestdefoe-onramp.lib.renown.step'))->outsideDailyCap(),
             (new \ErnestDefoe\Renown\Extend\XpSource('onramp_journey', 'ernestdefoe-onramp.lib.renown.journey'))->outsideDailyCap(),
         ]),

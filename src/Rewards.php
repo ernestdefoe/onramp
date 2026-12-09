@@ -45,7 +45,7 @@ class Rewards
 
     public function xpAvailable(): bool
     {
-        return $this->extensions->isEnabled('ernestdefoe-renown') && class_exists(self::XP_GRANTS);
+        return $this->extensions->isEnabled('ernestdefoe-renown') && class_exists(self::XP_GRANTS); // standards-ok: not an optional dependency, a load-order cycle (see extend.php)
     }
 
     public function badgesAvailable(): bool
