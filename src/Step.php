@@ -17,6 +17,7 @@ use Flarum\Database\AbstractModel;
  * @property string|null $button_label
  * @property string|null $button_url
  * @property int $points
+ * @property int $xp
  * @property int|null $badge_id
  * @property bool $is_required
  * @property bool $is_enabled
@@ -33,6 +34,7 @@ class Step extends AbstractModel
     protected $casts = [
         'config' => 'array',
         'points' => 'integer',
+        'xp' => 'integer',
         'badge_id' => 'integer',
         'is_required' => 'boolean',
         'is_enabled' => 'boolean',

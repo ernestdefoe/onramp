@@ -10,20 +10,29 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * Paying out: FoF Gamification points, a FoF Badges badge, a group.
+ * Paying out: FoF Gamification points, a FoF Badges badge, Renown XP, a group.
  *
- * Each of these is idempotent on its own side — a point grant is keyed, a
- * badge is unique per member, a group is attached once — so a reward can
- * never be paid twice, even by two requests racing to complete the same step.
+ * Each of these is idempotent on its own side — a point grant and an XP grant
+ * are keyed, a badge is unique per member, a group is attached once — so a
+ * reward can never be paid twice, even by two requests racing to complete the
+ * same step, or after an admin resets the member's journey.
  *
- * 🚨 Both FoF extensions are optional and resolved by NAME at the moment of
- * paying. Nothing here imports them, so Onramp loads the same with either,
- * both or neither installed.
+ * 🚨 FoF and Renown are optional and resolved by NAME at the moment of
+ * paying. Nothing here imports them, so Onramp loads the same with any of
+ * them installed or none.
  */
 class Rewards
 {
     /** fof/gamification's point-grants seam (added to fof/gamification for this; absent from older versions). */
     public const POINT_GRANTS = 'FoF\Gamification\PointGrants';
+
+    /** Renown's public XP API (Renown 1.6+). */
+    public const XP_GRANTS = 'ErnestDefoe\Renown\Grants';
+
+    /** Renown XP sources, registered in extend.php: one log line per step, one for the journey. */
+    public const XP_STEP = 'onramp_step';
+
+    public const XP_JOURNEY = 'onramp_journey';
 
     public function __construct(private ExtensionManager $extensions, private Container $container, private Dispatcher $events)
     {
@@ -32,6 +41,11 @@ class Rewards
     public function pointsAvailable(): bool
     {
         return $this->extensions->isEnabled('fof-gamification') && class_exists(self::POINT_GRANTS);
+    }
+
+    public function xpAvailable(): bool
+    {
+        return $this->extensions->isEnabled('ernestdefoe-renown') && class_exists(self::XP_GRANTS);
     }
 
     public function badgesAvailable(): bool
@@ -44,6 +58,17 @@ class Rewards
     {
         if ($points !== 0 && $this->pointsAvailable()) {
             $this->container->make(self::POINT_GRANTS)->grant($user, 'onramp', $key, $points);
+        }
+    }
+
+    /**
+     * Renown XP, once per member and subject (a step's id; 0 for the journey).
+     * Outside Renown's daily cap: a capped day would lose it for good.
+     */
+    public function xp(User $user, int $xp, string $source, int $subject): void
+    {
+        if ($xp > 0 && $this->xpAvailable()) {
+            $this->container->make(self::XP_GRANTS)->award($user, $source, $subject, $xp);
         }
     }
 

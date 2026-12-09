@@ -56,8 +56,9 @@ class Presenter
         $badges = $this->badges($steps->pluck('badge_id')->push($this->config->rewardBadge())->filter()->unique()->values()->all());
         $tags = $this->tags($user, $steps->map(fn (Step $s) => (int) ($s->settings()['tag'] ?? 0))->filter()->unique()->values()->all());
         $points = $this->rewards->pointsAvailable();
+        $xp = $this->rewards->xpAvailable();
 
-        $views = $steps->map(function (Step $step) use ($user, $rows, $badges, $tags, $points, $live, $journey) {
+        $views = $steps->map(function (Step $step) use ($user, $rows, $badges, $tags, $points, $xp, $live, $journey) {
             $type = $this->types->get($step->type);
             $config = $step->settings();
             $row = $rows->get($step->id);
@@ -73,6 +74,7 @@ class Presenter
                 'buttonUrl' => $step->button_url,
                 'required' => $step->is_required,
                 'points' => $points ? $step->points : 0,
+                'xp' => $xp ? $step->xp : 0,
                 'badge' => $badges[$step->badge_id] ?? null,
                 'target' => $type?->target($config) ?? 1,
                 'tag' => $tags[$tag] ?? null,
@@ -102,6 +104,7 @@ class Presenter
             'steps' => $views->all(),
             'reward' => [
                 'points' => $points ? $this->config->rewardPoints() : 0,
+                'xp' => $xp ? $this->config->rewardXp() : 0,
                 'badge' => $badges[$this->config->rewardBadge()] ?? null,
             ],
         ];

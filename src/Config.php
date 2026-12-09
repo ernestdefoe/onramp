@@ -15,6 +15,7 @@ class Config
         'enabled' => true,
         'launcher' => true,
         'reward_points' => 25,
+        'reward_xp' => 0,
         'reward_badge' => 0,
         'reward_group' => 0,
         'reminders' => true,
@@ -39,6 +40,11 @@ class Config
     public function rewardPoints(): int
     {
         return (int) $this->get('reward_points');
+    }
+
+    public function rewardXp(): int
+    {
+        return max(0, (int) $this->get('reward_xp'));
     }
 
     public function rewardBadge(): int

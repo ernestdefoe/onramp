@@ -89,7 +89,11 @@ export function celebrate(meta: OnrampMeta | undefined, journey: JourneyView | n
       const step = steps.find((s) => s.id === id);
       if (!step) return;
 
-      const reward = [step.points ? extractText(t('forum.toast.points', { count: step.points })) : '', step.badge ? step.badge.name : '']
+      const reward = [
+        step.points ? extractText(t('forum.toast.points', { count: step.points })) : '',
+        step.xp ? extractText(t('forum.toast.xp', { count: step.xp })) : '',
+        step.badge ? step.badge.name : '',
+      ]
         .filter(Boolean)
         .join(' · ');
 

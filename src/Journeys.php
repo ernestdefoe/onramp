@@ -172,6 +172,7 @@ class Journeys
         }
 
         $this->rewards->points($user, $step->points, 'step:'.$step->id);
+        $this->rewards->xp($user, $step->xp, Rewards::XP_STEP, $step->id);
         $this->rewards->badge($user, $step->badge_id);
 
         if ($mode === self::AWAY) {
@@ -236,8 +237,9 @@ class Journeys
      * An admin's fresh start for a member: progress wiped, journey reopened.
      *
      * Rewards already paid are NOT paid again on the second time round — a
-     * point grant is keyed per step and a badge is held once — so a reset
-     * cannot be used to farm them.
+     * point grant and Renown XP are keyed per step and a badge is held once —
+     * so a reset cannot be used to farm them. Nor are they taken back: the
+     * member did earn them the first time.
      */
     public function reset(User $user): Journey
     {
@@ -284,6 +286,7 @@ class Journeys
         $this->setOpen($user, false);
 
         $this->rewards->points($user, $this->config->rewardPoints(), 'journey');
+        $this->rewards->xp($user, $this->config->rewardXp(), Rewards::XP_JOURNEY, 0);
         $this->rewards->badge($user, $this->config->rewardBadge() ?: null);
         $this->rewards->group($user, $this->config->rewardGroup());
 

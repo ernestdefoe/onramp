@@ -11,6 +11,7 @@ export interface AdminStep {
   buttonLabel: string | null;
   buttonUrl: string | null;
   points: number;
+  xp: number;
   badgeId: number | null;
   required: boolean;
   enabled: boolean;
@@ -23,11 +24,13 @@ export interface TypeInfo {
   fields: string[];
   extension: string | null;
   available: boolean;
+  countDefault: number;
+  countMax: number;
 }
 
 export interface Listing {
   data: AdminStep[];
-  meta: { types: TypeInfo[]; points: boolean; badges: boolean };
+  meta: { types: TypeInfo[]; points: boolean; badges: boolean; xp: boolean };
 }
 
 /** Why points are off: no Gamification at all, or one without point grants. */

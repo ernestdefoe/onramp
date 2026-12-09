@@ -166,6 +166,7 @@ export default class OnrampAdminPage extends ExtensionPage {
             {step.points && store.listing?.meta.points ? (
               <span className="OnrampAdmin-chip">{t('admin.steps.points_short', { count: step.points })}</span>
             ) : null}
+            {step.xp && store.listing?.meta.xp ? <span className="OnrampAdmin-chip">{t('admin.steps.xp_short', { count: step.xp })}</span> : null}
             {step.badgeId && store.listing?.meta.badges ? (
               <span className="OnrampAdmin-chip">
                 <Icon name="fas fa-award" /> {t('admin.steps.has_badge')}
@@ -258,9 +259,10 @@ export default class OnrampAdminPage extends ExtensionPage {
     const meta = store.listing?.meta;
     const points = !!meta?.points && Number(this.setting(key('reward_points'))()) > 0;
     const badge = !!meta?.badges && Number(this.setting(key('reward_badge'))()) > 0;
-    if (!points && !badge) return null;
+    const xp = !!meta?.xp && Number(this.setting(key('reward_xp'))()) > 0;
+    if (!points && !badge && !xp) return null;
 
-    return <p className="helpText">{t(`admin.settings.reward_help_${points && badge ? 'both' : points ? 'points' : 'badge'}`)}</p>;
+    return <p className="helpText">{t('admin.settings.reward_help')}</p>;
   }
 
   // —— Settings —————————————————————————————————————————————————————————
@@ -301,6 +303,15 @@ export default class OnrampAdminPage extends ExtensionPage {
           ) : (
             <p className="helpText">{t(pointsHint())}</p>
           )}
+          {meta?.xp
+            ? this.buildSettingComponent({
+                setting: key('reward_xp'),
+                type: 'number',
+                min: 0,
+                max: 100000,
+                label: t('admin.settings.reward_xp'),
+              })
+            : null}
           {meta?.badges ? (
             this.buildSettingComponent({
               setting: key('reward_badge'),

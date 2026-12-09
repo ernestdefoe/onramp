@@ -25,6 +25,8 @@ final class CallbackType extends StepType
         private array $fields = [],
         private ?string $extension = null,
         private bool $client = false,
+        private int $countDefault = 1,
+        private int $countMax = 1000,
     ) {
     }
 
@@ -61,5 +63,15 @@ final class CallbackType extends StepType
     public function reportedByClient(): bool
     {
         return $this->client;
+    }
+
+    public function countDefault(): int
+    {
+        return $this->countDefault;
+    }
+
+    public function countMax(): int
+    {
+        return $this->countMax;
     }
 }

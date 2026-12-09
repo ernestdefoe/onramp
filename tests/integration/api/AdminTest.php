@@ -219,4 +219,36 @@ class AdminTest extends TestCase
         $journeys->evaluate(User::query()->find(3));
         $this->assertTrue($this->database()->table('onramp_progress')->where(['user_id' => 3, 'step_id' => 50])->whereNotNull('completed_at')->exists());
     }
+
+    #[Test]
+    public function without_renown_dossier_or_backdrop_their_rewards_and_steps_stay_out_of_the_way(): void
+    {
+        [, $listing] = $this->json('GET', '/api/onramp-admin/steps', 1);
+        $types = collect($listing['meta']['types'])->keyBy('key');
+
+        $this->assertFalse($listing['meta']['xp']);
+        $this->assertFalse($types['dossier']['available']);
+        $this->assertFalse($types['backdrop']['available']);
+        $this->assertSame([3, 7], [$types['dossier']['countDefault'], $types['dossier']['countMax']]);
+
+        // A step's XP waits for Renown: shown as none, and paid as none.
+        $this->database()->table('onramp_steps')->where('type', 'reply')->update(['xp' => 25]);
+        $this->database()->table('settings')->insert(['key' => 'ernestdefoe-onramp.reward_xp', 'value' => '40']);
+        $this->app()->getContainer()->make(Journeys::class)->start(User::query()->findOrFail(3));
+        [, $journey] = $this->json('GET', '/api/onramp', 3);
+
+        $this->assertSame(0, collect($journey['data']['steps'])->firstWhere('type', 'reply')['xp']);
+        $this->assertSame(0, $journey['data']['reward']['xp']);
+    }
+
+    #[Test]
+    public function the_setting_defaults_in_extend_php_match_config(): void
+    {
+        $this->app();
+        $settings = $this->app()->getContainer()->make(\Flarum\Settings\SettingsRepositoryInterface::class);
+
+        foreach (\ErnestDefoe\Onramp\Config::DEFAULTS as $key => $default) {
+            $this->assertEquals($default, $settings->get('ernestdefoe-onramp.'.$key), $key);
+        }
+    }
 }

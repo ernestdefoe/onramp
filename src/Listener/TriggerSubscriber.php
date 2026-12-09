@@ -27,7 +27,8 @@ class TriggerSubscriber
 
         foreach ($this->types->all() as $type) {
             foreach ($type->events() as $event => $extract) {
-                if (class_exists($event)) {
+                // A model event (`eloquent.saved: Some\Model`) counts when its model's class exists.
+                if (class_exists(str_starts_with($event, 'eloquent.') ? substr($event, (int) strpos($event, ': ') + 2) : $event)) {
                     $map[$event][] = [$type->key(), $extract];
                 }
             }

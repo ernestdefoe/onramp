@@ -25,6 +25,9 @@ use Illuminate\Database\Query\Builder;
  */
 class BuiltIn
 {
+    /** What a member fills in on their dossier themselves (projects, series and builds come from other extensions). */
+    public const DOSSIER_SECTIONS = ['about', 'timeline', 'skills', 'languages', 'certificates', 'links', 'open_to'];
+
     private ?bool $hasStreaks = null;
 
     public function __construct(private ConnectionInterface $db, private ExtensionManager $extensions)
@@ -37,6 +40,7 @@ class BuiltIn
         $self = fn (object $e): mixed => $e->user ?? null;
         $actor = fn (object $e): mixed => $e->actor ?? null;
         $postAuthor = fn (object $e): mixed => $e->post->user_id ?? null;
+        $owner = fn (object $model): mixed => $model->user_id ?? null;
 
         // A post that waits for approval does not count until it is approved —
         // and approving it is an event of its own.
@@ -65,6 +69,24 @@ class BuiltIn
             new CallbackType('email_confirmed', 'fas fa-envelope-circle-check',
                 [UserEvent\Activated::class => $self],
                 fn (User $u) => $u->is_email_confirmed ? 1 : 0),
+
+            // Dossier keeps a member's professional profile: a section counts once
+            // anything is in it. Ernestdefoe\ is the name before Dossier 1.6.1;
+            // only the class that really saves fires its event.
+            new CallbackType('dossier', 'fas fa-address-card',
+                ['eloquent.saved: ErnestDefoe\\Dossier\\Dossier' => $owner,
+                    'eloquent.saved: ErnestDefoe\\Dossier\\Entry' => $owner,
+                    'eloquent.saved: Ernestdefoe\\Dossier\\Dossier' => $owner,
+                    'eloquent.saved: Ernestdefoe\\Dossier\\Entry' => $owner],
+                fn (User $u) => $this->dossierSections($u),
+                ['count'], 'ernestdefoe-dossier', countDefault: 3, countMax: count(self::DOSSIER_SECTIONS)),
+
+            // Backdrop saves the cover on the member's own row. Only a save that
+            // changed it is worth a look.
+            new CallbackType('backdrop', 'fas fa-panorama',
+                ['eloquent.saved: '.User::class => fn (User $u) => $u->wasChanged('backdrop_cover') ? $u : null],
+                fn (User $u) => trim((string) $u->getAttribute('backdrop_cover')) !== '' ? 1 : 0,
+                extension: 'ernestdefoe-backdrop'),
 
             // —— Taking part ———————————————————————————————————————————————
             new CallbackType('read', 'fas fa-book-open',
@@ -248,6 +270,34 @@ class BuiltIn
         }
 
         return $query;
+    }
+
+    /**
+     * How many of the dossier's own sections the member filled in: About and
+     * open-to on the dossier row, the rest as entries. Two queries.
+     */
+    private function dossierSections(User $user): int
+    {
+        $dossier = $this->db->table('dossiers')->where('user_id', $user->id)
+            ->first(['headline', 'role', 'bio', 'specializations', 'interests', 'open_to']);
+        $filled = fn (?string $json) => (bool) json_decode((string) $json, true);
+
+        $sections = $this->db->table('dossier_entries')->where('user_id', $user->id)
+            ->whereIn('section', self::DOSSIER_SECTIONS)
+            ->distinct()
+            ->pluck('section')
+            ->all();
+
+        if ($dossier && (trim((string) $dossier->headline) !== '' || trim((string) $dossier->role) !== '' || trim((string) $dossier->bio) !== ''
+            || $filled($dossier->specializations) || $filled($dossier->interests))) {
+            $sections[] = 'about';
+        }
+
+        if ($dossier && $filled($dossier->open_to)) {
+            $sections[] = 'open_to';
+        }
+
+        return count(array_unique($sections));
     }
 
     /** The member's longest Cadence run, in days (0 before Cadence had streaks). */

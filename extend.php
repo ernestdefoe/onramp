@@ -87,15 +87,22 @@ return [
             $event->hourly()->withoutOverlapping();
         }),
 
+    /*
+     * 🚨 String literals, never Config:: constants: extend.php is read while a
+     * deploy swaps vendor/, and autoloading one of Onramp's own classes here
+     * fatals every request until it's done. Keep these in step with
+     * Config::DEFAULTS (a test checks).
+     */
     (new Extend\Settings())
-        ->default(Config::PREFIX.'enabled', Config::DEFAULTS['enabled'])
-        ->default(Config::PREFIX.'launcher', Config::DEFAULTS['launcher'])
-        ->default(Config::PREFIX.'reward_points', Config::DEFAULTS['reward_points'])
-        ->default(Config::PREFIX.'reward_badge', Config::DEFAULTS['reward_badge'])
-        ->default(Config::PREFIX.'reward_group', Config::DEFAULTS['reward_group'])
-        ->default(Config::PREFIX.'reminders', Config::DEFAULTS['reminders'])
-        ->default(Config::PREFIX.'reminder_days', Config::DEFAULTS['reminder_days'])
-        ->default(Config::PREFIX.'close_after', Config::DEFAULTS['close_after']),
+        ->default('ernestdefoe-onramp.enabled', true)
+        ->default('ernestdefoe-onramp.launcher', true)
+        ->default('ernestdefoe-onramp.reward_points', 25)
+        ->default('ernestdefoe-onramp.reward_xp', 0)
+        ->default('ernestdefoe-onramp.reward_badge', 0)
+        ->default('ernestdefoe-onramp.reward_group', 0)
+        ->default('ernestdefoe-onramp.reminders', true)
+        ->default('ernestdefoe-onramp.reminder_days', '3,7,14')
+        ->default('ernestdefoe-onramp.close_after', 30),
 
     (new Extend\Model(User::class))
         ->cast('onramp_open', 'boolean'),
@@ -122,5 +129,12 @@ return [
     (new Extend\Conditional())
         ->whenExtensionEnabled('fof-badges', fn () => [
             (new Extend\ServiceProvider())->register(BadgesProvider::class),
+        ])
+        // Renown XP as a reward. Its sources sit outside Renown's daily cap: a step
+        // or the journey pays once, so a capped day would lose that XP for good.
+        // String literals, not Rewards::XP_*: see the 🚨 on Settings above.
+        ->whenExtensionEnabled('ernestdefoe-renown', fn () => [
+            (new \ErnestDefoe\Renown\Extend\XpSource('onramp_step', 'ernestdefoe-onramp.lib.renown.step'))->outsideDailyCap(),
+            (new \ErnestDefoe\Renown\Extend\XpSource('onramp_journey', 'ernestdefoe-onramp.lib.renown.journey'))->outsideDailyCap(),
         ]),
 ];

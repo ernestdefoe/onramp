@@ -59,7 +59,19 @@ abstract class StepType
     /** How many it takes. Types without a count are done at 1. */
     public function target(array $config): int
     {
-        return in_array('count', $this->fields(), true) ? max(1, (int) ($config['count'] ?? 1)) : 1;
+        return in_array('count', $this->fields(), true) ? min($this->countMax(), max(1, (int) ($config['count'] ?? $this->countDefault()))) : 1;
+    }
+
+    /** The count a step of this type asks for when the admin left it empty. */
+    public function countDefault(): int
+    {
+        return 1;
+    }
+
+    /** The most a count can usefully be (a type that counts a fixed set of things). */
+    public function countMax(): int
+    {
+        return 1000;
     }
 
     /**

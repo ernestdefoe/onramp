@@ -1,6 +1,6 @@
 {
     "name": "ernestdefoe/onramp",
-    "description": "Onramp — onboarding quests that turn new sign-ups into regulars. A short checklist that ticks itself as members do each step, rewards with FoF Badges and FoF Gamification points, and a funnel that shows where newcomers stop.",
+    "description": "Onramp — onboarding quests that turn new sign-ups into regulars. A short checklist that ticks itself as members do each step, rewards with FoF Badges, FoF Gamification points and Renown XP, and a funnel that shows where newcomers stop.",
     "keywords": [
         "flarum",
         "flarum-extension",
@@ -8,7 +8,8 @@
         "quests",
         "gamification",
         "badges",
-        "engagement"
+        "engagement",
+        "xp"
     ],
     "type": "flarum-extension",
     "license": "MIT",
@@ -26,6 +27,9 @@
     "require": {
         "php": "^8.3",
         "flarum/core": "^2.0"
+    },
+    "conflict": {
+        "ernestdefoe/renown": "<1.6"
     },
     "autoload": {
         "psr-4": {
@@ -62,11 +66,17 @@
                 "fof/reactions",
                 "fof/upload",
                 "fof/user-bio",
-                "ernestdefoe/cadence"
+                "ernestdefoe/cadence",
+                "ernestdefoe/backdrop",
+                "ernestdefoe/dossier",
+                "ernestdefoe/renown"
             ]
         }
     },
     "require-dev": {
+        "ernestdefoe/backdrop": "^1.0",
+        "ernestdefoe/dossier": "^1.6",
+        "ernestdefoe/renown": "dev-main as 1.6.0",
         "flarum/likes": "^2.0",
         "flarum/mentions": "^2.0",
         "flarum/messages": "^2.0",

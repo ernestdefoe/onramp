@@ -63,13 +63,18 @@ export default class StepRow extends Component<StepRowAttrs> {
 
   rewards() {
     const { step } = this.attrs;
-    if (!step.points && !step.badge) return null;
+    if (!step.points && !step.xp && !step.badge) return null;
 
     return (
       <div className="OnrampStep-rewards">
         {step.points ? (
           <span className="OnrampChip OnrampChip--points">
             <Icon name="fas fa-star" /> {t('forum.step.points', { count: step.points })}
+          </span>
+        ) : null}
+        {step.xp ? (
+          <span className="OnrampChip OnrampChip--xp">
+            <Icon name="fas fa-bolt" /> {t('forum.step.xp', { count: step.xp })}
           </span>
         ) : null}
         {step.badge ? (

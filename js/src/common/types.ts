@@ -18,6 +18,7 @@ export interface StepView {
   buttonUrl: string | null;
   required: boolean;
   points: number;
+  xp: number;
   badge: BadgeView | null;
   target: number;
   tag: { id: number; name: string; slug: string } | null;
@@ -37,7 +38,7 @@ export interface JourneyView {
   total: number;
   launcher: boolean;
   steps: StepView[];
-  reward: { points: number; badge: BadgeView | null };
+  reward: { points: number; xp: number; badge: BadgeView | null };
 }
 
 export interface OnrampMeta {

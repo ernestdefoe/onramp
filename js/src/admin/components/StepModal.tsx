@@ -27,6 +27,7 @@ export default class StepModal extends FormModal<StepModalAttrs> {
   buttonLabel!: Stream<string>;
   buttonUrl!: Stream<string>;
   points!: Stream<string>;
+  xp!: Stream<string>;
   badgeId!: Stream<string>;
   required!: Stream<boolean>;
   enabled!: Stream<boolean>;
@@ -47,6 +48,7 @@ export default class StepModal extends FormModal<StepModalAttrs> {
     this.buttonLabel = Stream(s?.buttonLabel ?? '');
     this.buttonUrl = Stream(s?.buttonUrl ?? '');
     this.points = Stream(String(s?.points ?? (store.listing?.meta.points ? 10 : 0)));
+    this.xp = Stream(String(s?.xp ?? 0));
     this.badgeId = Stream(String(s?.badgeId ?? ''));
     this.required = Stream(!!s?.required);
     this.enabled = Stream(s ? s.enabled : true);
@@ -100,8 +102,16 @@ export default class StepModal extends FormModal<StepModalAttrs> {
 
           {fields.includes('count') ? (
             <div className="Form-group">
-              <label>{t('admin.steps.count')}</label>
-              <input className="FormControl" type="number" min="1" max="1000" placeholder="1" bidi={this.count} />
+              <label>{t(this.type() === 'dossier' ? 'admin.steps.count_sections' : 'admin.steps.count')}</label>
+              <input
+                className="FormControl"
+                type="number"
+                min="1"
+                max={info?.countMax ?? 1000}
+                placeholder={String(info?.countDefault ?? 1)}
+                bidi={this.count}
+              />
+              {this.type() === 'dossier' ? <p className="helpText">{t('admin.steps.count_sections_help', { max: info?.countMax })}</p> : null}
             </div>
           ) : null}
 
@@ -152,16 +162,24 @@ export default class StepModal extends FormModal<StepModalAttrs> {
             </div>
           </div>
 
+          <div className="Form-group">
+            <label>{t('admin.steps.icon')}</label>
+            <input className="FormControl" maxlength="100" placeholder={info?.icon || 'fas fa-star'} bidi={this.icon} />
+          </div>
+
+          <p className="helpText">{t('admin.steps.rewards_help')}</p>
           <div className="OnrampStepModal-row">
-            <div className="Form-group">
-              <label>{t('admin.steps.icon')}</label>
-              <input className="FormControl" maxlength="100" placeholder={info?.icon || 'fas fa-star'} bidi={this.icon} />
-            </div>
             <div className="Form-group">
               <label>{t('admin.steps.points')}</label>
               <input className="FormControl" type="number" min="0" max="100000" bidi={this.points} disabled={!meta?.points} />
               {meta?.points ? null : <p className="helpText">{t(pointsHint())}</p>}
             </div>
+            {meta?.xp ? (
+              <div className="Form-group">
+                <label>{t('admin.steps.xp')}</label>
+                <input className="FormControl" type="number" min="0" max="100000" bidi={this.xp} />
+              </div>
+            ) : null}
           </div>
 
           <div className="Form-group">
@@ -221,6 +239,7 @@ export default class StepModal extends FormModal<StepModalAttrs> {
       button_label: this.buttonLabel(),
       button_url: this.buttonUrl(),
       points: Number(this.points()) || 0,
+      ...(store.listing?.meta.xp ? { xp: Number(this.xp()) || 0 } : {}),
       badge_id: Number(this.badgeId()) || null,
       is_required: this.required(),
       is_enabled: this.enabled(),

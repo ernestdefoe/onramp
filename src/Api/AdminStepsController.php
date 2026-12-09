@@ -82,6 +82,7 @@ class AdminStepsController implements RequestHandlerInterface
                 'buttonLabel' => $s->button_label,
                 'buttonUrl' => $s->button_url,
                 'points' => $s->points,
+                'xp' => $s->xp,
                 'badgeId' => $s->badge_id,
                 'required' => $s->is_required,
                 'enabled' => $s->is_enabled,
@@ -95,10 +96,13 @@ class AdminStepsController implements RequestHandlerInterface
                     'icon' => $t->icon(),
                     'fields' => $t->fields(),
                     'extension' => $t->extension(),
+                    'countDefault' => $t->countDefault(),
+                    'countMax' => $t->countMax(),
                     'available' => isset($available[$t->key()]),
                 ], $this->types->all())),
                 'points' => $this->rewards->pointsAvailable(),
                 'badges' => $this->rewards->badgesAvailable(),
+                'xp' => $this->rewards->xpAvailable(),
             ],
         ];
     }
@@ -154,6 +158,7 @@ class AdminStepsController implements RequestHandlerInterface
                 'button_label' => $raw['buttonLabel'] ?? null,
                 'button_url' => $raw['buttonUrl'] ?? null,
                 'points' => $raw['points'] ?? 0,
+                'xp' => $raw['xp'] ?? 0,
                 // Badge ids are this forum's own; one from another forum
                 // would name a different badge, so imports never carry them.
                 'is_required' => $raw['required'] ?? false,

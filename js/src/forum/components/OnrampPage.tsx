@@ -112,8 +112,8 @@ export default class OnrampPage extends Page {
   }
 
   reward(journey: JourneyView) {
-    const { points, badge } = journey.reward;
-    if (!points && !badge) return null;
+    const { points, xp, badge } = journey.reward;
+    if (!points && !xp && !badge) return null;
 
     return (
       <div className="OnrampHero-reward">
@@ -121,6 +121,11 @@ export default class OnrampPage extends Page {
         {points ? (
           <span className="OnrampChip OnrampChip--points">
             <Icon name="fas fa-star" /> {t('forum.step.points', { count: points })}
+          </span>
+        ) : null}
+        {xp ? (
+          <span className="OnrampChip OnrampChip--xp">
+            <Icon name="fas fa-bolt" /> {t('forum.step.xp', { count: xp })}
           </span>
         ) : null}
         {badge ? (

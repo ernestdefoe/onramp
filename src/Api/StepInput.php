@@ -79,6 +79,11 @@ class StepInput
             $points >= 0 && $points <= 100000 ? $out['points'] = $points : $errors['points'] = $this->t('points');
         }
 
+        if ($has('xp')) {
+            $xp = (int) $in['xp'];
+            $xp >= 0 && $xp <= 100000 ? $out['xp'] = $xp : $errors['xp'] = $this->t('xp');
+        }
+
         if ($has('badge_id')) {
             $out['badge_id'] = (int) $in['badge_id'] > 0 ? (int) $in['badge_id'] : null;
         }
