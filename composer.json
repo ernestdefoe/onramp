@@ -29,7 +29,8 @@
         "flarum/core": "^2.0"
     },
     "conflict": {
-        "ernestdefoe/renown": "<1.6"
+        "ernestdefoe/renown": "<1.6",
+        "ernestdefoe/dossier": "<1.7"
     },
     "autoload": {
         "psr-4": {
@@ -74,7 +75,7 @@
     },
     "require-dev": {
         "ernestdefoe/backdrop": "^1.0",
-        "ernestdefoe/dossier": "^1.6",
+        "ernestdefoe/dossier": "dev-main as 1.7.0",
         "ernestdefoe/renown": "^1.6",
         "flarum/likes": "^2.0",
         "flarum/mentions": "^2.0",

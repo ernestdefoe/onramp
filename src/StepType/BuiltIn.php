@@ -7,6 +7,7 @@ use Flarum\Extension\ExtensionManager;
 use Flarum\Post\Event\Posted;
 use Flarum\User\Event as UserEvent;
 use Flarum\User\User;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 
@@ -25,12 +26,17 @@ use Illuminate\Database\Query\Builder;
  */
 class BuiltIn
 {
-    /** What a member fills in on their dossier themselves (projects, series and builds come from other extensions). */
-    public const DOSSIER_SECTIONS = ['about', 'timeline', 'skills', 'languages', 'certificates', 'links', 'open_to'];
+    /** Dossier's public API (1.7+), named as strings: Dossier is optional. */
+    private const DOSSIER_SAVED = 'ErnestDefoe\\Dossier\\Event\\Saved';
+
+    private const DOSSIER_SECTIONS_API = 'ErnestDefoe\\Dossier\\Sections';
+
+    /** Dossier's Sections::OWN: about, timeline, skills, languages, certificates, links, open to. */
+    public const DOSSIER_SECTION_COUNT = 7;
 
     private ?bool $hasStreaks = null;
 
-    public function __construct(private ConnectionInterface $db, private ExtensionManager $extensions)
+    public function __construct(private ConnectionInterface $db, private ExtensionManager $extensions, private Container $container)
     {
     }
 
@@ -40,7 +46,6 @@ class BuiltIn
         $self = fn (object $e): mixed => $e->user ?? null;
         $actor = fn (object $e): mixed => $e->actor ?? null;
         $postAuthor = fn (object $e): mixed => $e->post->user_id ?? null;
-        $owner = fn (object $model): mixed => $model->user_id ?? null;
 
         // A post that waits for approval does not count until it is approved —
         // and approving it is an event of its own.
@@ -70,17 +75,14 @@ class BuiltIn
                 [UserEvent\Activated::class => $self],
                 fn (User $u) => $u->is_email_confirmed ? 1 : 0),
 
-            // Dossier keeps a member's professional profile: a section counts once
-            // anything is in it. Ernestdefoe\ is the name before Dossier 1.6.1;
-            // only the class that really saves fires its event.
+            // Dossier keeps a member's professional profile. Read through its
+            // public API (Dossier 1.7+): Saved after every change, Sections for
+            // what is filled in.
             new CallbackType('dossier', 'fas fa-address-card',
-                ['eloquent.saved: ErnestDefoe\\Dossier\\Dossier' => $owner,
-                    'eloquent.saved: ErnestDefoe\\Dossier\\Entry' => $owner,
-                    'eloquent.saved: Ernestdefoe\\Dossier\\Dossier' => $owner,
-                    'eloquent.saved: Ernestdefoe\\Dossier\\Entry' => $owner],
-                fn (User $u) => $this->dossierSections($u),
+                [self::DOSSIER_SAVED => fn (object $e): mixed => $e->owner ?? null],
+                fn (User $u) => count($this->container->make(self::DOSSIER_SECTIONS_API)->filled($u)),
                 // standards-ok: Dossier isn't an optional dependency, a load-order cycle (Dossier → Syllabus → Brainstorm → Onramp)
-                ['count'], 'ernestdefoe-dossier', countDefault: 3, countMax: count(self::DOSSIER_SECTIONS)),
+                ['count'], 'ernestdefoe-dossier', countDefault: 3, countMax: self::DOSSIER_SECTION_COUNT),
 
             // Backdrop saves the cover on the member's own row. Only a save that
             // changed it is worth a look.
@@ -271,34 +273,6 @@ class BuiltIn
         }
 
         return $query;
-    }
-
-    /**
-     * How many of the dossier's own sections the member filled in: About and
-     * open-to on the dossier row, the rest as entries. Two queries.
-     */
-    private function dossierSections(User $user): int
-    {
-        $dossier = $this->db->table('dossiers')->where('user_id', $user->id)
-            ->first(['headline', 'role', 'bio', 'specializations', 'interests', 'open_to']);
-        $filled = fn (?string $json) => (bool) json_decode((string) $json, true);
-
-        $sections = $this->db->table('dossier_entries')->where('user_id', $user->id)
-            ->whereIn('section', self::DOSSIER_SECTIONS)
-            ->distinct()
-            ->pluck('section')
-            ->all();
-
-        if ($dossier && (trim((string) $dossier->headline) !== '' || trim((string) $dossier->role) !== '' || trim((string) $dossier->bio) !== ''
-            || $filled($dossier->specializations) || $filled($dossier->interests))) {
-            $sections[] = 'about';
-        }
-
-        if ($dossier && $filled($dossier->open_to)) {
-            $sections[] = 'open_to';
-        }
-
-        return count(array_unique($sections));
     }
 
     /** The member's longest Cadence run, in days (0 before Cadence had streaks). */

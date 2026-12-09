@@ -24,7 +24,7 @@ Free and open source (MIT), for Flarum 2.
   | Core | profile photo, confirm email, read discussions, start discussions, reply (either optionally in one tag), visit a page |
   | Bundled | display name (Nicknames), mention someone (Mentions), give or receive likes (Likes), follow discussions (Subscriptions), private messages (Messages) |
   | FoF | bio (User Bio), react (Reactions), upvote (Gamification), best answer (Best Answer), follow tags (Follow Tags), vote in polls (Polls), upload files (Upload), private discussions (Byobu) |
-  | Ernest's | keep a streak (Cadence), fill in N sections of a profile (Dossier), choose a profile cover (Backdrop) |
+  | Ernest's | keep a streak (Cadence), fill in N sections of a profile (Dossier 1.7+), choose a profile cover (Backdrop) |
 
 - **Rewards** per step and for finishing, each optional and in any combination: points, Renown XP, a badge, and a group for graduates.
 - **Two FoF Badges triggers** of Onramp's own, "Onramp steps completed" and "Finished their Onramp journey", for building a badge ladder in FoF Badges' editor.
