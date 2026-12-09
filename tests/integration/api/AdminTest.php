@@ -240,15 +240,4 @@ class AdminTest extends TestCase
         $this->assertSame(0, collect($journey['data']['steps'])->firstWhere('type', 'reply')['xp']);
         $this->assertSame(0, $journey['data']['reward']['xp']);
     }
-
-    #[Test]
-    public function the_setting_defaults_in_extend_php_match_config(): void
-    {
-        $this->app();
-        $settings = $this->app()->getContainer()->make(\Flarum\Settings\SettingsRepositoryInterface::class);
-
-        foreach (\ErnestDefoe\Onramp\Config::DEFAULTS as $key => $default) {
-            $this->assertEquals($default, $settings->get('ernestdefoe-onramp.'.$key), $key);
-        }
-    }
 }

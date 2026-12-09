@@ -25,7 +25,9 @@ class TriggerSubscriber
         /** @var array<string, list<array{string, callable}>> $map */
         $map = [];
 
-        foreach ($this->types->all() as $type) {
+        // Only types whose extension is on: a Backdrop step on a forum without
+        // Backdrop adds no listener to every user save.
+        foreach ($this->types->available() as $type) {
             foreach ($type->events() as $event => $extract) {
                 // A model event (`eloquent.saved: Some\Model`) counts when its model's class exists.
                 if (class_exists(str_starts_with($event, 'eloquent.') ? substr($event, (int) strpos($event, ': ') + 2) : $event)) {

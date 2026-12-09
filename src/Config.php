@@ -5,23 +5,11 @@ namespace ErnestDefoe\Onramp;
 use Flarum\Settings\SettingsRepositoryInterface;
 
 /**
- * The admin's settings, read in one place with their defaults.
+ * The admin's settings, read in one place (their defaults are in extend.php).
  */
 class Config
 {
     public const PREFIX = 'ernestdefoe-onramp.';
-
-    public const DEFAULTS = [
-        'enabled' => true,
-        'launcher' => true,
-        'reward_points' => 25,
-        'reward_xp' => 0,
-        'reward_badge' => 0,
-        'reward_group' => 0,
-        'reminders' => true,
-        'reminder_days' => '3,7,14',
-        'close_after' => 30,
-    ];
 
     public function __construct(private SettingsRepositoryInterface $settings)
     {
@@ -84,6 +72,7 @@ class Config
 
     private function get(string $key): mixed
     {
-        return $this->settings->get(self::PREFIX.$key, self::DEFAULTS[$key]);
+        // The defaults are registered once, in extend.php.
+        return $this->settings->get(self::PREFIX.$key);
     }
 }

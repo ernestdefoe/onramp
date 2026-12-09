@@ -90,8 +90,8 @@ return [
     /*
      * 🚨 String literals, never Config:: constants: extend.php is read while a
      * deploy swaps vendor/, and autoloading one of Onramp's own classes here
-     * fatals every request until it's done. Keep these in step with
-     * Config::DEFAULTS (a test checks).
+     * fatals every request until it's done. These are the only defaults:
+     * Config reads them through the settings repository.
      */
     (new Extend\Settings())
         ->default('ernestdefoe-onramp.enabled', true)
