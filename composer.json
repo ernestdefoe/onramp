@@ -51,6 +51,7 @@
                 "color": "#fff"
             },
             "optional-dependencies": [
+                "flarum/approval",
                 "flarum/likes",
                 "flarum/mentions",
                 "flarum/messages",
