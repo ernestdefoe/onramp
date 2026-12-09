@@ -79,7 +79,7 @@ export default class StepModal extends FormModal<StepModalAttrs> {
 
   /** The type's own wording, shown as the placeholder the admin can replace. */
   fallback(what: 'title' | 'description' | 'button'): string {
-    return extractText(t(`lib.types.${this.type()}.${what}`, { count: Number(this.count()) || 1, tag: '' }));
+    return extractText(t(`lib.types.${this.type()}.${what}`, { count: Number(this.count()) || this.info()?.countDefault || 1, tag: '' }));
   }
 
   content() {

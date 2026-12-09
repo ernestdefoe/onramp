@@ -23,7 +23,10 @@ export function actionFor(step: StepView): string | (() => void) | null {
   switch (step.type) {
     case 'avatar':
     case 'bio':
+    case 'backdrop':
       return profile;
+    case 'dossier':
+      return (user && route('user.dossier', { username: user.slug() })) || profile;
     case 'nickname':
     case 'email_confirmed':
       return route('settings');

@@ -147,7 +147,8 @@ export default class OnrampAdminPage extends ExtensionPage {
   }
 
   row(step: AdminStep) {
-    const title = step.title || extractText(t(`lib.types.${step.type}.title`, { count: step.config.count || 1, tag: '' }));
+    const type = store.listing?.meta.types.find((x) => x.key === step.type);
+    const title = step.title || extractText(t(`lib.types.${step.type}.title`, { count: step.config.count || type?.countDefault || 1, tag: '' }));
 
     return (
       <li
@@ -158,7 +159,7 @@ export default class OnrampAdminPage extends ExtensionPage {
         <span className="OnrampAdmin-handle" title={extractText(t('admin.steps.drag'))}>
           <Icon name="fas fa-grip-vertical" />
         </span>
-        <Icon name={step.icon || store.listing?.meta.types.find((x) => x.key === step.type)?.icon || 'fas fa-circle'} className="OnrampAdmin-icon" />
+        <Icon name={step.icon || type?.icon || 'fas fa-circle'} className="OnrampAdmin-icon" />
         <div className="OnrampAdmin-main">
           <div className="OnrampAdmin-title">{title}</div>
           <div className="OnrampAdmin-meta">
