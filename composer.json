@@ -75,7 +75,7 @@
     "require-dev": {
         "ernestdefoe/backdrop": "^1.0",
         "ernestdefoe/dossier": "^1.6",
-        "ernestdefoe/renown": "dev-main as 1.6.0",
+        "ernestdefoe/renown": "^1.6",
         "flarum/likes": "^2.0",
         "flarum/mentions": "^2.0",
         "flarum/messages": "^2.0",
