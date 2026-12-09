@@ -6,7 +6,6 @@ use ErnestDefoe\Onramp\StepType\Registry;
 use Flarum\Extension\ExtensionManager;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Support\Collection;
 
 /**
  * A member's journey, shaped for their browser.

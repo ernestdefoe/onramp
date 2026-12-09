@@ -6,8 +6,8 @@ use Flarum\Extension\ExtensionManager;
 use Flarum\Group\Group;
 use Flarum\User\Event\GroupsChanged;
 use Flarum\User\User;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher;
 
 /**
  * Paying out: FoF Gamification points, a FoF Badges badge, Renown XP, a group.
