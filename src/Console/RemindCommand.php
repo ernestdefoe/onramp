@@ -10,6 +10,7 @@ use ErnestDefoe\Onramp\Presenter;
 use Flarum\Console\AbstractCommand;
 use Flarum\Locale\TranslatorInterface;
 use Flarum\Notification\NotificationSyncer;
+use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
 
 /**
@@ -18,6 +19,11 @@ use Illuminate\Database\ConnectionInterface;
  * A reminder goes out on each day the admin chose (3, 7 and 14 by default),
  * counted from the day the journey started; a member who was due two at once
  * (the forum's scheduler was off for a week) gets the later one only.
+ *
+ * Only the first reminder goes to a member who never came back (not seen a
+ * day or more after joining): sign-up bots confirm their email, visit once
+ * and never return, and three more mails each did nothing but hurt the forum's
+ * mail reputation. A member who comes back later gets the rest as usual.
  *
  * 🚨 At most 500 reminders a run. Each can be an email, and a backlog — a
  * scheduler switched on for the first time on a busy forum — must drain over
@@ -110,7 +116,7 @@ class RemindCommand extends AbstractCommand
                     $age = (int) $journey->started_at->diffInDays($now);
                     $due = array_values(array_filter($days, fn (int $d) => $d <= $age && $d > $journey->reminded));
 
-                    if (! $due || ! $journey->user) {
+                    if (! $due || ! $journey->user || ($journey->reminded > 0 && ! self::cameBack($journey->user))) {
                         continue;
                     }
 
@@ -135,6 +141,16 @@ class RemindCommand extends AbstractCommand
             }, 'user_id');
 
         return $sent;
+    }
+
+    /** Seen again at least a day after joining (bots sign in once, on the day they sign up). */
+    public static function cameBack(User $user): bool
+    {
+        if (! $user->joined_at) {
+            return true; // imported, with no join date: keep the old behaviour
+        }
+
+        return $user->last_seen_at !== null && $user->last_seen_at->gte($user->joined_at->copy()->addDay());
     }
 
     /** @param array<string, mixed> $step */

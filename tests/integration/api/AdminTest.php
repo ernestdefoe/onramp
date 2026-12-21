@@ -182,6 +182,8 @@ class AdminTest extends TestCase
             ['user_id' => 5, 'started_at' => Carbon::now()->subDays(1), 'reminded' => 0],   // not due yet
         ]);
         $this->database()->table('users')->whereIn('id', [3, 4, 5])->update(['onramp_open' => true]);
+        // Carol came back after her first reminder.
+        $this->database()->table('users')->where('id', 3)->update(['last_seen_at' => Carbon::now()->subDay()]);
 
         $this->runCommand();
         $this->runCommand();
@@ -191,6 +193,29 @@ class AdminTest extends TestCase
         $this->assertNotNull($this->database()->table('onramp_journeys')->where('user_id', 4)->value('closed_at'));
         $this->assertFalse((bool) $this->database()->table('users')->where('id', 4)->value('onramp_open'));
         $this->assertSame(0, $this->database()->table('notifications')->whereIn('user_id', [4, 5])->count());
+    }
+
+    #[Test]
+    public function a_member_who_never_came_back_gets_one_reminder_only(): void
+    {
+        $this->app();
+        // Signed up, visited that day only (as sign-up bots do), journey started then.
+        $this->database()->table('users')->where('id', 3)->update(['joined_at' => Carbon::now()->subDays(8), 'last_seen_at' => Carbon::now()->subDays(8)->addHours(2), 'onramp_open' => true]);
+        $this->database()->table('onramp_journeys')->insert(['user_id' => 3, 'started_at' => Carbon::now()->subDays(8), 'reminded' => 0]);
+
+        $this->runCommand();
+        $this->assertSame(1, $this->database()->table('notifications')->where(['user_id' => 3, 'type' => 'onrampReminder'])->count(), 'the first one still goes');
+
+        // Six days on, the day-14 reminder is due: still never back, so nothing more.
+        Carbon::setTestNow(Carbon::now()->addDays(6));
+        $this->runCommand();
+        $this->assertSame(1, $this->database()->table('notifications')->where(['user_id' => 3, 'type' => 'onrampReminder'])->count());
+
+        // Back a day later: the next reminder goes as usual.
+        $this->database()->table('users')->where('id', 3)->update(['last_seen_at' => Carbon::now()]);
+        $this->runCommand();
+        Carbon::setTestNow();
+        $this->assertSame(2, $this->database()->table('notifications')->where(['user_id' => 3, 'type' => 'onrampReminder'])->count());
     }
 
     private function runCommand(): void
